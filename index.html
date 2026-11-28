@@ -178,15 +178,17 @@ select:disabled { opacity: .55; background-color: var(--surface-2); }
 @media (prefers-reduced-motion: no-preference) { .toast { animation: pop .18s ease-out; } @keyframes pop { from { opacity: 0; transform: translate(-50%, 8px); } } }
 
 /* ===== ثيم Dark Glass (الهوية البصرية الشخصية) =====
-   الخلفية: عنصر .bg وملف img/hero.jpg. في النسخة العامة تُستبدل الصورة بتدرّج عام (انظر tools/build_page.py --public). */
+   الخلفية: عنصر .bg، وفوقه صورة النادي مع شعار GYM GUIDE (img/bg-gym.jpg) تحت شريط التبويبات وتتلاشى للأسود من الجوانب والأسفل.
+   الشعار مرسوم في الصورة، فالعنوان النصي .top مخفي بصريًا (يبقى لقارئ الشاشة). */
 body { background: transparent; }
 body::before { background: transparent; }
-.bg { position: fixed; inset: 0; z-index: -1; background: #05090c url(img/hero.jpg) no-repeat 47% -70px / auto 109%; }
-.bg::after { content: ""; position: absolute; inset: 0;
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #05090c; }
+.bg::before { content: ""; position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 50px); width: 603px; height: 330px; transform: translateX(-50%);
   background:
-    linear-gradient(to bottom, rgba(4,8,11,.40) 0%, rgba(4,8,11,.10) 24%, rgba(4,8,11,.10) 48%, rgba(4,8,11,.58) 68%, rgba(4,8,11,.82) 100%),
-    linear-gradient(to right, rgba(4,8,11,.55) 0%, rgba(4,8,11,0) 52%); }
-.top { padding-top: 16px; direction: ltr; text-align: left; }
+    linear-gradient(to bottom, rgba(5,9,12,.35) 0%, rgba(5,9,12,0) 14%, rgba(5,9,12,0) 62%, #05090c 100%),
+    linear-gradient(to right, #05090c 0%, rgba(5,9,12,0) 12%, rgba(5,9,12,0) 88%, #05090c 100%),
+    url(img/bg-gym.jpg) center / cover no-repeat; }
+.top { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .top h1 { font-size: 26px; font-weight: 800; letter-spacing: .08em; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.5); line-height: 1.15; }
 .top .tag { font-family: var(--font-display); font-weight: 600; font-size: 14px; direction: rtl; display: inline-block; color: #8ff3ea; margin-top: 2px; }
 .bar { top: calc(env(safe-area-inset-top, 0px) + 8px); margin: 10px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: rgba(8,12,16,.80); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
@@ -247,6 +249,7 @@ select.xp-native { display: none; }
 .xp-btn .xp-th { width: 44px; height: 44px; }
 .item .hd .xp-th { width: 52px; height: 52px; }
 .xp-none { background: transparent; }
+.xp-th.xp-mth { background: #0b0f13; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .xp-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
 .xp-sheet[hidden] { display: none; }
 .xp-panel { width: 100%; max-width: 560px; max-height: 78vh; display: flex; flex-direction: column; background: rgba(10,14,18,.96); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 28px rgba(0,0,0,.45); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -640,12 +643,19 @@ body.muscles-on main { padding-top: 14px; }
    "groups": [
     "chest",
     "shoulders",
-    "triceps"
+    "triceps",
+    "core"
    ],
    "parts": {
     "shoulders": [
      "shoulder-front",
      "shoulder-lateral"
+    ]
+   },
+   "ex": {
+    "core": [
+     "ab-crunch-machine",
+     "pallof-press"
     ]
    }
   },
@@ -671,7 +681,8 @@ body.muscles-on main { padding-top: 14px; }
     "back",
     "shoulders",
     "biceps",
-    "forearms"
+    "forearms",
+    "core"
    ],
    "parts": {
     "shoulders": [
@@ -680,6 +691,12 @@ body.muscles-on main { padding-top: 14px; }
     "forearms": [
      "fa-flexors",
      "fa-extensors"
+    ]
+   },
+   "ex": {
+    "core": [
+     "captains-chair-knee-raise",
+     "pallof-press"
     ]
    }
   },
@@ -694,7 +711,8 @@ body.muscles-on main { padding-top: 14px; }
     "shoulders",
     "biceps",
     "triceps",
-    "forearms"
+    "forearms",
+    "core"
    ],
    "parts": {
     "back": [
@@ -705,6 +723,12 @@ body.muscles-on main { padding-top: 14px; }
     "forearms": [
      "fa-grip",
      "fa-rotation"
+    ]
+   },
+   "ex": {
+    "core": [
+     "cable-crunch",
+     "pallof-press"
     ]
    }
   },
@@ -719,11 +743,18 @@ body.muscles-on main { padding-top: 14px; }
     "glutes",
     "calves",
     "hips",
-    "back"
+    "back",
+    "core"
    ],
    "parts": {
     "back": [
      "back-lower"
+    ]
+   },
+   "ex": {
+    "core": [
+     "plank",
+     "pallof-press"
     ]
    }
   }
@@ -838,6 +869,16 @@ body.muscles-on main { padding-top: 14px; }
     "fa-extensors",
     "fa-grip",
     "fa-rotation"
+   ]
+  },
+  {
+   "id": "core",
+   "ar": "البطن والكور",
+   "flat": true,
+   "en": "Core & Abs",
+   "parts": [
+    "core-abs",
+    "core-stability"
    ]
   }
  ],
@@ -969,6 +1010,14 @@ body.muscles-on main { padding-top: 14px; }
   "fa-rotation": {
    "ar": "تدوير الساعد",
    "en": "Forearm Rotation"
+  },
+  "core-abs": {
+   "ar": "عضلات البطن",
+   "en": "Abs"
+  },
+  "core-stability": {
+   "ar": "ثبات الجذع",
+   "en": "Core Stability"
   }
  },
  "equipment": [
@@ -8069,6 +8118,251 @@ body.muscles-on main { padding-top: 14px; }
     "status": "candidate",
     "note": ""
    }
+  },
+  {
+   "id": "ab-crunch-machine",
+   "group": "core",
+   "part": "core-abs",
+   "equipment": "machine",
+   "ar": "كرنش البطن بالجهاز",
+   "en": "Abdominal Crunch Machine",
+   "primary": [
+    "عضلة البطن المستقيمة (Rectus Abdominis)"
+   ],
+   "secondary": [
+    "العضلات المائلة (Obliques)"
+   ],
+   "setup": "اضبط ارتفاع المقعد بحيث تكون المساند أو المقابض عند مستوى الصدر أو الكتفين، واختر وزن خفيف للبداية.",
+   "grip": "امسك المقابض بدون شد بالذراعين، والظهر ملاصق للمسند والقدمين مثبتتين.",
+   "steps": [
+    "خذ نفس وشد البطن.",
+    "انثنِ للأمام بتقريب القفص الصدري من الحوض، والحركة من البطن مو من اليدين.",
+    "ثبّت لحظة مع عصر البطن وأنت تطلع النفس.",
+    "ارجع ببطء وبتحكم بدون ما يرتطم الوزن."
+   ],
+   "mistakes": [
+    {
+     "m": "السحب باليدين والذراعين",
+     "fix": "خلّ اليدين ثابتة، والبطن هو اللي يحرك الجهاز."
+    },
+    {
+     "m": "وزن ثقيل يخليك تتأرجح",
+     "fix": "خفّف الوزن وركّز على حركة بطيئة مضبوطة."
+    },
+    {
+     "m": "الرجوع بسرعة",
+     "fix": "رجّع الوزن ببطء لين قبل ما يلمس الكومة."
+    }
+   ],
+   "plan": "3 جولات × 12 عدة",
+   "image": null,
+   "video": {
+    "id": "fl9FSpCpvq0",
+    "title": "How To Ab Crunch Machine For A Six pack (How To Use The Ab Machine At The Gym)",
+    "channel": "Colossus Fitness",
+    "duration": "3:35",
+    "url": "https://www.youtube.com/watch?v=fl9FSpCpvq0",
+    "status": "candidate",
+    "note": ""
+   }
+  },
+  {
+   "id": "cable-crunch",
+   "group": "core",
+   "part": "core-abs",
+   "equipment": "machine",
+   "kind": "cable",
+   "ar": "كرنش البطن بالكيبل",
+   "en": "Cable Crunch",
+   "primary": [
+    "عضلة البطن المستقيمة (Rectus Abdominis)"
+   ],
+   "secondary": [
+    "العضلات المائلة (Obliques)"
+   ],
+   "setup": "ركّب حبل (Rope) على البكرة العالية، واجلس على ركبك مقابل الجهاز.",
+   "grip": "امسك طرفي الحبل جنب الرأس أو قدام الجبهة، والوركين ثابتة فوق الركب.",
+   "steps": [
+    "شد البطن والوركين ثابتة.",
+    "انثنِ للأسفل بتقريب المرفقين من الركب، والظهر يتقوس من البطن.",
+    "ثبّت لحظة مع عصر البطن.",
+    "ارجع ببطء لين تحس بتمدد البطن."
+   ],
+   "mistakes": [
+    {
+     "m": "الجلوس على الكعبين والحركة من الورك",
+     "fix": "خلّ الوركين فوق الركب، والحركة ثني للجذع فقط."
+    },
+    {
+     "m": "السحب بالذراعين",
+     "fix": "اليدين ثابتة جنب الرأس طول الحركة."
+    },
+    {
+     "m": "وزن ثقيل",
+     "fix": "اختر وزن تقدر تثني فيه البطن كامل بتحكم."
+    }
+   ],
+   "plan": "3 جولات × 12 عدة",
+   "image": null,
+   "video": {
+    "id": "3qjoXDTuyOE",
+    "title": "Cable Crunch - Abs / Core Exercise - Bodybuilding.com",
+    "channel": "Bodybuilding.com",
+    "duration": "0:50",
+    "url": "https://www.youtube.com/watch?v=3qjoXDTuyOE",
+    "status": "candidate",
+    "note": ""
+   }
+  },
+  {
+   "id": "captains-chair-knee-raise",
+   "group": "core",
+   "part": "core-abs",
+   "equipment": "machine",
+   "kind": "bodyweight",
+   "ar": "رفع الركب على الجهاز",
+   "en": "Captain's Chair Knee Raise",
+   "primary": [
+    "عضلة البطن المستقيمة (Rectus Abdominis)",
+    "مثنيات الورك (Hip Flexors)"
+   ],
+   "secondary": [
+    "العضلات المائلة (Obliques)"
+   ],
+   "setup": "اطلع على جهاز رفع الركب (Captain's Chair)، والساعدين على المساند والظهر ملاصق للمسند.",
+   "grip": "امسك المقابض، والأكتاف لتحت بعيد عن الأذن، والرجلين متدلية.",
+   "steps": [
+    "شد البطن.",
+    "ارفع الركب للصدر مع لف الحوض لفوق شوي.",
+    "ثبّت لحظة فوق.",
+    "نزّل الرجلين ببطء بدون تأرجح."
+   ],
+   "mistakes": [
+    {
+     "m": "التأرجح ورمي الرجلين",
+     "fix": "نزّل ببطء ووقّف الحركة تحت قبل العدة الجاية."
+    },
+    {
+     "m": "رفع الركب بدون لف الحوض",
+     "fix": "فكّر إنك تقرّب الحوض من الصدر، مو بس ترفع الركب."
+    },
+    {
+     "m": "الأكتاف مرفوعة للأذن",
+     "fix": "اضغط على المساند والأكتاف لتحت."
+    }
+   ],
+   "plan": "3 جولات × 10 عدات",
+   "image": null,
+   "video": {
+    "id": "7KDDZtaUaxw",
+    "title": "How To Do A CAPTAIN'S CHAIR KNEE RAISE | Exercise Demonstration Video and Guide",
+    "channel": "Live Lean TV Daily Exercises",
+    "duration": "0:52",
+    "url": "https://www.youtube.com/watch?v=7KDDZtaUaxw",
+    "status": "candidate",
+    "note": ""
+   }
+  },
+  {
+   "id": "plank",
+   "group": "core",
+   "part": "core-stability",
+   "equipment": "machine",
+   "kind": "bodyweight",
+   "ar": "البلانك",
+   "en": "Plank",
+   "primary": [
+    "عضلات الجذع (Core)",
+    "عضلة البطن المستعرضة (Transverse Abdominis)"
+   ],
+   "secondary": [
+    "الأكتاف (Shoulders)",
+    "المؤخرة (Glutes)"
+   ],
+   "setup": "على الأرض أو على مرتبة، الساعدين على الأرض والمرفقين تحت الأكتاف.",
+   "grip": "الجسم خط مستقيم من الرأس للكعب، والقدمين بعرض الوركين.",
+   "steps": [
+    "شد البطن والمؤخرة.",
+    "ارفع الجسم على الساعدين وأطراف القدمين.",
+    "اثبت طول المدة (30 ثانية) مع تنفس منتظم، واستخدم المؤقت في «تماريني».",
+    "نزّل الركب على الأرض بهدوء."
+   ],
+   "mistakes": [
+    {
+     "m": "الحوض نازل أو الظهر مقوس",
+     "fix": "شد البطن والمؤخرة لين يصير الجسم خط مستقيم."
+    },
+    {
+     "m": "الحوض مرفوع لفوق",
+     "fix": "نزّل الحوض لمستوى الأكتاف."
+    },
+    {
+     "m": "حبس النفس",
+     "fix": "تنفّس بهدوء طول المدة."
+    }
+   ],
+   "plan": "3 جولات × 30 ثانية (سجّل المدة)",
+   "measure": "time",
+   "image": null,
+   "video": {
+    "id": "pSHjTRCQxIw",
+    "title": "How To: Plank",
+    "channel": "ScottHermanFitness",
+    "duration": "1:17",
+    "url": "https://www.youtube.com/watch?v=pSHjTRCQxIw",
+    "status": "candidate",
+    "note": ""
+   }
+  },
+  {
+   "id": "pallof-press",
+   "group": "core",
+   "part": "core-stability",
+   "equipment": "machine",
+   "kind": "cable",
+   "ar": "مقاومة الدوران بالكيبل",
+   "en": "Pallof Press",
+   "primary": [
+    "العضلات المائلة (Obliques)",
+    "عضلات الجذع (Core)"
+   ],
+   "secondary": [
+    "عضلة البطن المستعرضة (Transverse Abdominis)",
+    "المؤخرة (Glutes)"
+   ],
+   "setup": "اضبط البكرة على مستوى الصدر، واوقف بجنبك للجهاز على مسافة تخلي الكيبل مشدود.",
+   "grip": "امسك المقبض بيدينك قدام الصدر، والرجلين بعرض الكتفين والركب مثنية شوي.",
+   "steps": [
+    "شد البطن والمؤخرة.",
+    "ادفع المقبض لقدام لين تمتد الذراعين، وقاوم إن الكيبل يلفّك.",
+    "ثبّت ثانيتين والجسم ما يلف.",
+    "رجّع المقبض للصدر ببطء، وكمّل العدات ثم بدّل الجهة."
+   ],
+   "mistakes": [
+    {
+     "m": "الجسم يلف مع الكيبل",
+     "fix": "خفّف الوزن أو قرّب من الجهاز لين تقدر تثبت."
+    },
+    {
+     "m": "الدفع بسرعة",
+     "fix": "ادفع ورجّع ببطء مع ثبات في النهاية."
+    },
+    {
+     "m": "الأكتاف مرفوعة",
+     "fix": "الأكتاف لتحت والذراعين قدام الصدر."
+    }
+   ],
+   "plan": "تمرين اختياري (مو من الحصص الأساسية في الجدول)",
+   "image": null,
+   "video": {
+    "id": "_2xWmYNnFS8",
+    "title": "How to Do the Pallof Press (Perfect Form for a Stronger Core)",
+    "channel": "Colossus Fitness",
+    "duration": "4:02",
+    "url": "https://www.youtube.com/watch?v=_2xWmYNnFS8",
+    "status": "candidate",
+    "note": ""
+   }
   }
  ]
 }</script>
@@ -8119,7 +8413,8 @@ body.muscles-on main { padding-top: 14px; }
   // هل التمرين ضمن أجزاء هذا اليوم؟ (نفس منطق قوائم الدليل)
   function dayHasEx(dayId, e) {
     var d = dayById(dayId); if (!d || !e || d.groups.indexOf(e.group) < 0) return false;
-    var ps = (d.parts && d.parts[e.group]) || null; return !ps || ps.indexOf(e.part) >= 0;
+    var ps = (d.parts && d.parts[e.group]) || null; if (ps && ps.indexOf(e.part) < 0) return false;
+    var xs = (d.ex && d.ex[e.group]) || null; return !xs || xs.indexOf(e.id) >= 0; // اليوم يقدر يحدد تمارين معيّنة من المجموعة (مثلًا: البطن والكور)
   }
   // بيانات قديمة بدون day: أول يوم يحتوي كل حصصها (بنفس ترتيب الأيام في التطبيق)
   function inferDay(exIds) {
@@ -8237,7 +8532,7 @@ body.muscles-on main { padding-top: 14px; }
     // مجموعة flat (البايسبس والترايسبس): بدون خطوة «الجزء المستهدف»، وتظهر كل تمارينها مباشرة.
     // حقل part في التمارين باقي كما هو (يستخدمه «دليل العضلات» للتثقيف التشريحي).
     var flat = !!(g && g.flat); o.flat = flat;
-    var hit = function (e) { return flat ? (e.group === st.group && dayHasEx(dayId, e)) : e.part === st.part; };
+    var hit = function (e) { return (flat ? e.group === st.group : e.part === st.part) && dayHasEx(dayId, e); };
     var ready = flat ? !!st.group : !!st.part;
     // اليوم يقدر يحدد أجزاء معيّنة من المجموعة (مثلًا: الكتف الخلفي في Pull بس). إذا ما حدد، تظهر كل أجزاء المجموعة.
     if (g && !flat) { var dp = day.parts; o.part = ((dp && dp[st.group]) || g.parts).filter(function (p) { return DATA.exercises.some(function (e) { return e.part === p; }); }).map(function (p) { return { value: p, label: DATA.parts[p].ar + ' — ' + DATA.parts[p].en }; }); }
@@ -8260,6 +8555,15 @@ body.muscles-on main { padding-top: 14px; }
   // الاختيار يغيّر قيمة الـ select ويطلق change، فالفلترة والإضافة والتعديل تشتغل بنفس الكود السابق.
   // الصورة المصغّرة = نفس صورة التمرين في «الدليل» (الوضعية الأولى). تمرين بدون صورة: الاسم بس.
   function thumbHtml(e) { return (e && e.image) ? '<img class="xp-th" src="' + esc(e.image.files[0]) + '" alt="" loading="lazy" decoding="async">' : ''; }
+  // صور العضلات المصغّرة (جسم رمادي داكن والعضلة بالأحمر) بجانب اسم المجموعة / العضلة في القوائم.
+  // نعرض الصورة فقط إذا كانت لنفس العضلة بالضبط؛ غير كذا يبقى الاسم بدون صورة.
+  var MUSCLE_THUMB = { chest: 'chest', shoulders: 'shoulders', triceps: 'triceps', back: 'back', biceps: 'biceps', forearms: 'forearms',
+    core: 'core', quads: 'quads', hamstrings: 'hamstrings', glutes: 'glutes', calves: 'calves' };
+  var MG_THUMB = { triceps: 'triceps', lats: 'back', biceps: 'biceps', forearms: 'forearms', quads: 'quads', hamstrings: 'hamstrings', glutes: 'glutes', calves: 'calves' };
+  function muscleThumb(map) {
+    return function (v) { var f = map[v]; return f ? '<img class="xp-th xp-mth" src="img/muscles/' + f + '.jpg" alt="" loading="lazy" decoding="async">' : ''; };
+  }
+  function exThumb(v) { return thumbHtml(exById(v)); }
   var xpCur = null;
   function xpSync(sel) {
     if (!sel || !sel.parentNode) return;
@@ -8272,8 +8576,8 @@ body.muscles-on main { padding-top: 14px; }
       var lab = sel.parentNode.querySelector('label[for="' + sel.id + '"]'); if (lab) lab.htmlFor = b.id;
       b.addEventListener('click', function () { xpOpen(sel); });
     }
-    var o = sel.options[sel.selectedIndex], e = (o && o.value) ? exById(o.value) : null;
-    var h = e ? thumbHtml(e) + '<span class="xp-lab">' + esc(o.text) + '</span>' : '<span class="xp-lab xp-ph">' + esc(o ? o.text : '') + '</span>';
+    var o = sel.options[sel.selectedIndex], th = sel._thumb || exThumb;
+    var h = (o && o.value) ? th(o.value) + '<span class="xp-lab">' + esc(o.text) + '</span>' : '<span class="xp-lab xp-ph">' + esc(o ? o.text : '') + '</span>';
     h += '<svg class="xp-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (b._h !== h) { b.innerHTML = h; b._h = h; }
     b.disabled = sel.disabled;
@@ -8284,9 +8588,9 @@ body.muscles-on main { padding-top: 14px; }
     var lab = document.querySelector('label[for="' + sel.id + '-xp"]');
     $('xpTitle').textContent = lab ? lab.textContent.replace(/^\s*\d+/, '').trim() : 'اختر التمرين';
     function optHtml(o) {
-      var e = exById(o.value), on = o.value === sel.value;
+      var t = (sel._thumb || exThumb)(o.value), on = o.value === sel.value;
       return '<button class="xp-opt" type="button" role="option" aria-selected="' + on + '" data-v="' + esc(o.value) + '">' +
-        (e && e.image ? thumbHtml(e) : '<span class="xp-th xp-none" aria-hidden="true"></span>') +
+        (t || '<span class="xp-th xp-none" aria-hidden="true"></span>') +
         '<span class="xp-lab">' + esc(o.text) + '</span>' + (on ? '<span class="xp-ok" aria-hidden="true">✓</span>' : '') + '</button>';
     }
     var h = '';
@@ -8338,7 +8642,7 @@ body.muscles-on main { padding-top: 14px; }
     fill($('selEquip'), (co.flat ? sel.group : sel.part) ? 'اختر نوع المعدات' : (sel.group ? 'اختر الجزء أول' : 'اختر المجموعة أول'), co.equip, sel.equip);
     partStep($('selPart'), co.flat, $('selDay').closest('.card'));
     fill($('selEx'), sel.equip ? 'اختر التمرين' : 'اختر نوع المعدات أول', co.ex, sel.ex);
-    xpSync($('selEx'));
+    xpSync($('selEx')); xpSync($('selGroup'));
 
     var hint = $('guideHint');
     hint.hidden = !!sel.ex;
@@ -8787,7 +9091,7 @@ body.muscles-on main { padding-top: 14px; }
     fill($('pkEquip'), (co.flat ? pk.group : pk.part) ? 'اختر نوع المعدات' : (pk.group ? 'اختر الجزء أول' : 'اختر المجموعة أول'), co.equip, pk.equip);
     partStep($('pkPart'), co.flat, $('pickCard'));
     fill($('pkEx'), pk.equip ? 'اختر الجهاز أو التمرين' : 'اختر نوع المعدات أول', co.ex, pk.ex);
-    xpSync($('pkEx'));
+    xpSync($('pkEx')); xpSync($('pkGroup'));
     var e = pk.ex ? exById(pk.ex) : null, note = $('pkNote'), btn = $('pkAdd');
     btn.disabled = !e;
     btn.textContent = e ? ('أضف ك' + sessionLabel(session.items.length + 1)) : 'أضف الحصة';
@@ -9398,6 +9702,7 @@ body.muscles-on main { padding-top: 14px; }
       mgSelCat = mg.cat;
     }
     if (mg.cat && sel.value !== mg.item) sel.value = mg.item;
+    if (mg.cat) xpSync(sel);
     var it = mg.item ? mgItem(mg.cat, mg.item) : null;
     det.hidden = !it;
     det.innerHTML = it ? mgDetailHtml(it) : '';
@@ -9678,6 +9983,7 @@ body.muscles-on main { padding-top: 14px; }
   gtRender();
 
   /* ---------- تشغيل ---------- */
+  $('selGroup')._thumb = $('pkGroup')._thumb = muscleThumb(MUSCLE_THUMB); $('mgSel')._thumb = muscleThumb(MG_THUMB);
   renderSelects(); updateBadge(); renderStatus();
   if (!rawGet(KEY_S) && storageOk) { /* لا شيء محفوظ بعد */ }
   showTab(location.hash.replace('#', '') || 'guide');
