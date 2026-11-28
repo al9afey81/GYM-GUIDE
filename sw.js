@@ -2,7 +2,7 @@
    - الملفات الثابتة (الصور والأيقونات): من الذاكرة أول، وتتحدّث من الشبكة بالخلفية.
    - الصفحة نفسها: من الشبكة أول عشان توصلك التحديثات، وإذا ما فيه إنترنت تنفتح من الذاكرة.
    بيانات تمارينك مو هنا؛ هي في localStorage وما يلمسها هذا الملف. */
-var CACHE = 'gym-guide-v5';
+var CACHE = 'gym-guide-v6';
 var CORE = [
  "./",
  "index.html",
@@ -10,7 +10,7 @@ var CORE = [
  "icons/icon-192.png",
  "icons/icon-512.png",
  "icons/apple-touch-icon.png",
- "img/bg-gym.jpg",
+ "img/bg-gym-blur.jpg",
  "img/muscles/chest.jpg",
  "img/muscles/shoulders.jpg",
  "img/muscles/triceps.jpg",
