@@ -752,6 +752,7 @@ body.muscles-on main { padding-top: 14px; }
   {
    "id": "triceps",
    "ar": "الترايسبس",
+   "flat": true,
    "en": "Triceps",
    "parts": [
     "tri-long",
@@ -819,6 +820,7 @@ body.muscles-on main { padding-top: 14px; }
   {
    "id": "biceps",
    "ar": "البايسبس",
+   "flat": true,
    "en": "Biceps",
    "parts": [
     "bi-both",
@@ -8232,11 +8234,25 @@ body.muscles-on main { padding-top: 14px; }
     if (!day) return o;
     o.group = day.groups.map(function (id) { var g = DATA.groups.filter(function (x) { return x.id === id; })[0]; return { value: g.id, label: g.ar + ' — ' + g.en }; });
     var g = st.group ? DATA.groups.filter(function (x) { return x.id === st.group; })[0] : null;
+    // مجموعة flat (البايسبس والترايسبس): بدون خطوة «الجزء المستهدف»، وتظهر كل تمارينها مباشرة.
+    // حقل part في التمارين باقي كما هو (يستخدمه «دليل العضلات» للتثقيف التشريحي).
+    var flat = !!(g && g.flat); o.flat = flat;
+    var hit = function (e) { return flat ? (e.group === st.group && dayHasEx(dayId, e)) : e.part === st.part; };
+    var ready = flat ? !!st.group : !!st.part;
     // اليوم يقدر يحدد أجزاء معيّنة من المجموعة (مثلًا: الكتف الخلفي في Pull بس). إذا ما حدد، تظهر كل أجزاء المجموعة.
-    if (g) { var dp = day.parts; o.part = ((dp && dp[st.group]) || g.parts).filter(function (p) { return DATA.exercises.some(function (e) { return e.part === p; }); }).map(function (p) { return { value: p, label: DATA.parts[p].ar + ' — ' + DATA.parts[p].en }; }); }
-    if (st.part) { o.equip = DATA.equipment.filter(function (q) { return DATA.exercises.some(function (e) { return e.part === st.part && e.equipment === q.id; }); }).map(function (q) { return { value: q.id, label: q.ar + ' — ' + q.en }; }); }
-    if (st.equip) { o.ex = DATA.exercises.filter(function (e) { return e.part === st.part && e.equipment === st.equip; }).map(function (e) { return { value: e.id, label: e.ar }; }); }
+    if (g && !flat) { var dp = day.parts; o.part = ((dp && dp[st.group]) || g.parts).filter(function (p) { return DATA.exercises.some(function (e) { return e.part === p; }); }).map(function (p) { return { value: p, label: DATA.parts[p].ar + ' — ' + DATA.parts[p].en }; }); }
+    if (ready) { o.equip = DATA.equipment.filter(function (q) { return DATA.exercises.some(function (e) { return hit(e) && e.equipment === q.id; }); }).map(function (q) { return { value: q.id, label: q.ar + ' — ' + q.en }; }); }
+    if (ready && st.equip) { o.ex = DATA.exercises.filter(function (e) { return hit(e) && e.equipment === st.equip; }).map(function (e) { return { value: e.id, label: e.ar }; }); }
     return o;
+  }
+
+  // إخفاء خطوة «الجزء المستهدف» للمجموعات flat، وإعادة ترقيم الخطوات الظاهرة (1، 2، 3…)
+  function partStep(partSel, flat, root) {
+    var f = partSel.closest ? partSel.closest('.field') : partSel.parentNode; if (f) f.hidden = !!flat;
+    var n = 0;
+    Array.prototype.forEach.call(root.querySelectorAll('.field'), function (fd) {
+      var sp = fd.querySelector('label .n'); if (sp && !fd.hidden) sp.textContent = String(++n);
+    });
   }
 
   /* ---------- قائمة اختيار التمرين بالصور المصغّرة ---------- */
@@ -8319,7 +8335,8 @@ body.muscles-on main { padding-top: 14px; }
     var co = cascadeOpts(sel.day, sel);
     fill($('selGroup'), sel.day ? 'اختر المجموعة العضلية' : 'اختر اليوم أول', co.group, sel.group);
     fill($('selPart'), sel.group ? 'اختر الجزء المستهدف' : 'اختر المجموعة أول', co.part, sel.part);
-    fill($('selEquip'), sel.part ? 'اختر نوع المعدات' : 'اختر الجزء أول', co.equip, sel.equip);
+    fill($('selEquip'), (co.flat ? sel.group : sel.part) ? 'اختر نوع المعدات' : (sel.group ? 'اختر الجزء أول' : 'اختر المجموعة أول'), co.equip, sel.equip);
+    partStep($('selPart'), co.flat, $('selDay').closest('.card'));
     fill($('selEx'), sel.equip ? 'اختر التمرين' : 'اختر نوع المعدات أول', co.ex, sel.ex);
     xpSync($('selEx'));
 
@@ -8767,7 +8784,8 @@ body.muscles-on main { padding-top: 14px; }
     var co = cascadeOpts(dayId, pk);
     fill($('pkGroup'), 'اختر المجموعة العضلية', co.group, pk.group);
     fill($('pkPart'), pk.group ? 'اختر الجزء المستهدف' : 'اختر المجموعة أول', co.part, pk.part);
-    fill($('pkEquip'), pk.part ? 'اختر نوع المعدات' : 'اختر الجزء أول', co.equip, pk.equip);
+    fill($('pkEquip'), (co.flat ? pk.group : pk.part) ? 'اختر نوع المعدات' : (pk.group ? 'اختر الجزء أول' : 'اختر المجموعة أول'), co.equip, pk.equip);
+    partStep($('pkPart'), co.flat, $('pickCard'));
     fill($('pkEx'), pk.equip ? 'اختر الجهاز أو التمرين' : 'اختر نوع المعدات أول', co.ex, pk.ex);
     xpSync($('pkEx'));
     var e = pk.ex ? exById(pk.ex) : null, note = $('pkNote'), btn = $('pkAdd');
@@ -9439,6 +9457,14 @@ body.muscles-on main { padding-top: 14px; }
     if (e.video && e.video.url) h += '<a class="btn yt" href="' + esc(e.video.url) + '" target="_blank" rel="noopener noreferrer"><svg class="yt-ic" viewBox="0 0 24 17" width="24" height="17" aria-hidden="true" focusable="false"><rect width="24" height="17" rx="4.5" fill="#fff"/><path d="M9.6 4.6v7.8l6.6-3.9z" fill="#FF0000"/></svg><span>فيديو التكنيك على يوتيوب</span></a>';
     return h + '</article>';
   }
+  // البايسبس والترايسبس صارت بدون تقسيم في «الدليل»، فنحفظ معلومة رؤوسها هنا للتثقيف فقط
+  var MG_HEADS = { biceps: 1, triceps: 1 };
+  function mgHeadsHtml(it) {
+    if (!MG_HEADS[it.id] || !it.parts || it.parts.length < 2) return '';
+    return '<p class="mg-desc"><strong>أجزاؤها التشريحية:</strong> ' + it.parts.map(function (pid) {
+      var pt = MG.parts[pid] || {}; return esc(pt.ar || pid) + (pt.en ? ' <bdi dir="ltr">(' + esc(pt.en) + ')</bdi>' : '');
+    }).join('، ') + '. في «الدليل» تظهر كل تمارينها مع بعض بدون اختيار جزء.</p>';
+  }
   function mgDetailHtml(it) {
     var c = mgCat(mg.cat), pt = mgItemView(it);
     var ex = mgExList(pt), hasDeep = Object.keys(pt.views).some(function (k) { return pt.views[k].deep.length; });
@@ -9452,7 +9478,7 @@ body.muscles-on main { padding-top: 14px; }
       '<h2 class="mg-en" lang="en">' + esc(pt.en) + '</h2>' +
       '<div class="mg-say"><span><strong class="mg-ar">' + esc(pt.ar) + '</strong> · النطق: <strong>' + esc(pt.say) + '</strong></span></div>' +
       '<div><button class="mg-speak" type="button" data-mg-say="' + esc(it.id) + '" aria-label="' + esc('استمع لنطق ' + pt.en) + '"><span aria-hidden="true">🔊</span> استمع للنطق</button></div>' +
-      '<p class="mg-desc">' + esc(pt.desc) + '</p></div></div>';
+      '<p class="mg-desc">' + esc(pt.desc) + '</p>' + mgHeadsHtml(it) + '</div></div>';
     h += '<div class="mg-exhead"><h3>الأجهزة والتمارين اللي تستهدفها</h3><span class="status">' + (ex.prim.length ? ex.prim.length + ' من «الدليل»' : '') + '</span></div>';
     if (!ex.prim.length && !ex.sec.length) h += '<div class="notice mg-note">' + esc(pt.note || 'ما فيه أجهزة لهذي العضلة في «الدليل» حاليًا.') + '</div>';
     else if (!ex.prim.length) h += '<div class="notice mg-note">ما فيه جهاز في «الدليل» يستهدف هذي العضلة بشكل أساسي. هذي تمارين تشتغل فيها كعضلة مساعدة:</div>';
