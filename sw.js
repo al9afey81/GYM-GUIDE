@@ -2,7 +2,7 @@
    - الملفات الثابتة (الصور والأيقونات): من الذاكرة أول، وتتحدّث من الشبكة بالخلفية.
    - الصفحة نفسها: من الشبكة أول عشان توصلك التحديثات، وإذا ما فيه إنترنت تنفتح من الذاكرة.
    بيانات تمارينك مو هنا؛ هي في localStorage وما يلمسها هذا الملف. */
-var CACHE = 'gym-guide-v6';
+var CACHE = 'gym-guide-v7';
 var CORE = [
  "./",
  "index.html",
@@ -23,6 +23,11 @@ var CORE = [
  "img/muscles/glutes.jpg",
  "img/muscles/calves.jpg",
  "img/muscles/hips.jpg",
+ "img/days/push.jpg",
+ "img/days/pull.jpg",
+ "img/days/legs.jpg",
+ "img/days/upper.jpg",
+ "img/days/lower.jpg",
  "img/anatomy/body-front.jpg",
  "img/anatomy/body-back.jpg",
  "audio/muscles/upper-chest.mp3",
