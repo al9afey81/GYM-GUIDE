@@ -22,6 +22,7 @@ var CORE = [
  "img/muscles/hamstrings.jpg",
  "img/muscles/glutes.jpg",
  "img/muscles/calves.jpg",
+ "img/muscles/hips.jpg",
  "img/anatomy/body-front.jpg",
  "img/anatomy/body-back.jpg",
  "audio/muscles/upper-chest.mp3",
