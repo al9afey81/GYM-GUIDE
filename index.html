@@ -299,6 +299,7 @@ body.on-list .toast { bottom: calc(var(--gt-h, 64px) + 20px + env(safe-area-inse
 .gt-dur:disabled { opacity: .45; cursor: default; }
 .gt-actions { display: flex; gap: 8px; }
 .gt-actions .btn { flex: 1 1 0; min-height: 44px; padding: 8px 10px; }
+.gt-test { width: 100%; min-height: 40px; padding: 6px 10px; font-size: 14px; }
 .gt.running .gt-mini, .gt.running .gt-time { color: #8ff3ea; }
 .gt.done { border-color: var(--bad); }
 .gt.done .gt-mini, .gt.done .gt-time, .gt.done .gt-state { color: var(--bad); font-weight: 800; }
@@ -612,6 +613,7 @@ body.muscles-on main { padding-top: 14px; }
       <button type="button" class="btn primary" id="gtResume" hidden>متابعة</button>
       <button type="button" class="btn second" id="gtReset">إعادة ضبط</button>
     </div>
+    <button type="button" class="btn second gt-test" id="gtTest">🔊 اختبار الصوت</button>
   </div>
 </div>
 <div id="reportView" dir="rtl" lang="ar" hidden>
@@ -9544,26 +9546,71 @@ body.muscles-on main { padding-top: 14px; }
       b.disabled = gt.status === 'running' || gt.status === 'paused';
     });
   }
-  function gtAudioUnlock() {
+  /* الصوت على الآيفون:
+     الطريقة الأساسية عنصر <audio> بملف WAV نولّده هنا (نفس طريقة ملفات النطق في «دليل العضلات» اللي تشتغل على الآيفون):
+     نفتحه بتشغيل صامت داخل ضغطة «ابدأ» / «متابعة» / «اختبار الصوت»، وبعدها يقدر يشتغل وحده لما ينتهي العد.
+     Web Audio احتياط فقط إذا رفض المتصفح تشغيل العنصر. وnavigator.audioSession (iOS 17+) يخلي الصوت قناة تشغيل وسائط. */
+  function gtWav() { // ثلاث صفارات واضحة 0.18 ث بتردد 1000Hz مع توافقيات (صوت حاد يُسمع وسط ضجة النادي)
+    var rate = 22050, beeps = [0, 0.3, 0.6], len = 0.18, total = Math.ceil(rate * 0.82), data = new Int16Array(total);
+    beeps.forEach(function (st) {
+      var i0 = Math.floor(st * rate), n = Math.floor(len * rate);
+      for (var i = 0; i < n && i0 + i < total; i++) {
+        var t = i / rate, ph = 2 * Math.PI * 1000 * t;
+        var v = Math.sin(ph) + Math.sin(3 * ph) / 3 + Math.sin(5 * ph) / 5;
+        var env = Math.min(1, i / (0.006 * rate), (n - i) / (0.006 * rate));
+        data[i0 + i] = Math.round(Math.max(-1, Math.min(1, v * 1.08)) * env * 32767);
+      }
+    });
+    var buf = new ArrayBuffer(44 + data.length * 2), dv = new DataView(buf), w = function (o, s) { for (var k = 0; k < s.length; k++) dv.setUint8(o + k, s.charCodeAt(k)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, data.length * 2, true);
+    for (var j = 0; j < data.length; j++) dv.setInt16(44 + j * 2, data[j], true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function gtEl() {
+    if (!gt.el) { try { gt.el = new Audio(gtWav()); gt.el.preload = 'auto'; gt.el.setAttribute('playsinline', ''); } catch (e) { gt.el = null; } }
+    return gt.el;
+  }
+  function gtAudioUnlock() { // لازم يُستدعى داخل ضغطة المستخدم
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    var el = gtEl();
+    if (el && !gt.elOk) {
+      try {
+        el.muted = true; var p = el.play();
+        var done = function () { el.pause(); el.currentTime = 0; el.muted = false; gt.elOk = true; };
+        if (p && p.then) p.then(done, function () { el.muted = false; }); else done();
+      } catch (e) { el.muted = false; }
+    }
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       if (!gt.ctx) gt.ctx = new AC();
-      if (gt.ctx.state === 'suspended') gt.ctx.resume();
-      var b = gt.ctx.createBuffer(1, 1, 22050), src = gt.ctx.createBufferSource(); src.buffer = b; src.connect(gt.ctx.destination); src.start(0); // صوت صامت يفتح الصوت على iOS
+      if (gt.ctx.state !== 'running') gt.ctx.resume();
+      var b = gt.ctx.createBuffer(1, 1, 22050), src = gt.ctx.createBufferSource(); src.buffer = b; src.connect(gt.ctx.destination); src.start(0);
+    } catch (e) {}
+  }
+  function gtBeepWA() { // احتياط: Web Audio
+    try {
+      var c = gt.ctx; if (!c) return;
+      var play = function () {
+        var t0 = c.currentTime + 0.03;
+        [0, 0.3, 0.6].forEach(function (off) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'square'; o.frequency.value = 1000;
+          g.gain.setValueAtTime(0.0001, t0 + off); g.gain.exponentialRampToValueAtTime(0.6, t0 + off + 0.01); g.gain.setValueAtTime(0.6, t0 + off + 0.16); g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.18);
+          o.connect(g); g.connect(c.destination); o.start(t0 + off); o.stop(t0 + off + 0.2);
+        });
+      };
+      if (c.state !== 'running') c.resume().then(play, function () {}); else play();
     } catch (e) {}
   }
   function gtBeep() {
+    var el = gtEl();
+    if (!el) { gtBeepWA(); return; }
     try {
-      var c = gt.ctx; if (!c) return;
-      if (c.state === 'suspended') c.resume();
-      var t0 = c.currentTime + 0.02;
-      [0, 0.28, 0.56].forEach(function (off) { // ثلاث صفارات قصيرة
-        var o = c.createOscillator(), g = c.createGain();
-        o.type = 'square'; o.frequency.value = 880;
-        g.gain.setValueAtTime(0.0001, t0 + off); g.gain.exponentialRampToValueAtTime(0.35, t0 + off + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.2);
-        o.connect(g); g.connect(c.destination); o.start(t0 + off); o.stop(t0 + off + 0.22);
-      });
-    } catch (e) {}
+      el.muted = false; el.pause(); el.currentTime = 0;
+      var p = el.play();
+      if (p && p.catch) p.catch(function () { gtBeepWA(); });
+    } catch (e) { gtBeepWA(); }
   }
   function gtWake(on) {
     try {
@@ -9585,6 +9632,11 @@ body.muscles-on main { padding-top: 14px; }
   }
   function gtStart() { gtAudioUnlock(); gt.status = 'running'; gt.endAt = Date.now() + gt.dur * 1000; gtLoop(true); gtWake(true); gtRender(); }
   $('gtStart').addEventListener('click', gtStart);
+  $('gtTest').addEventListener('click', function () { // يشغّل الصفارة فورًا (ويفتح الصوت على الآيفون)، وما يغيّر حالة المؤقت
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    gt.elOk = true; gtBeep();
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !gt.ctx) gt.ctx = new AC(); if (gt.ctx && gt.ctx.state !== 'running') gt.ctx.resume(); } catch (e) {}
+  });
   $('gtPause').addEventListener('click', function () { if (gt.status !== 'running') return; gt.remain = Math.max(0, gt.endAt - Date.now()); gt.status = 'paused'; gtLoop(false); gtWake(false); gtRender(); });
   $('gtResume').addEventListener('click', function () { if (gt.status !== 'paused') return; gtAudioUnlock(); gt.endAt = Date.now() + gt.remain; gt.status = 'running'; gtLoop(true); gtWake(true); gtRender(); });
   $('gtReset').addEventListener('click', function () { gt.status = 'idle'; gt.remain = gt.dur * 1000; gtLoop(false); gtWake(false); gtRender(); });
